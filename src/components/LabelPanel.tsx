@@ -21,9 +21,13 @@ export function LabelPanel({
   return (
     <section className="label-panel" aria-label="Saved labels">
       <div className="label-panel-heading">
-        <h2>Labels</h2>
+        <div>
+          <p className="panel-kicker">Review</p>
+          <h2>Labels</h2>
+        </div>
         <span>{labels.filter((label) => label.visible).length} visible</span>
       </div>
+
       {labels.length === 0 ? (
         <p className="empty-note">No labels yet</p>
       ) : (
@@ -31,13 +35,25 @@ export function LabelPanel({
           {labels.map((label, index) => (
             <li
               key={label.id}
-              className={selectedLabelId === label.id ? "selected" : ""}
+              className={[
+                selectedLabelId === label.id ? "selected" : "",
+                label.visible ? "" : "hidden",
+              ]
+                .filter(Boolean)
+                .join(" ")}
               onClick={() => onSelectLabel(label.id)}
             >
               <span className="label-color" style={{ background: label.color }} />
               <div className="label-main">
-                <label htmlFor={`label-${label.id}`}>
-                  {index + 1}. {label.visible ? "Visible" : "Hidden"}
+                <div className="label-card-head">
+                  <strong>{index + 1}. {label.name || "Untitled"}</strong>
+                  <span className={label.visible ? "label-badge" : "label-badge muted"}>
+                    {label.visible ? "Visible" : "Hidden"}
+                  </span>
+                </div>
+
+                <label className="sr-only" htmlFor={`label-${label.id}`}>
+                  Label name
                 </label>
                 <input
                   id={`label-${label.id}`}
@@ -46,11 +62,21 @@ export function LabelPanel({
                   onClick={(event) => event.stopPropagation()}
                   maxLength={32}
                 />
-                <span>
-                  {label.points.length} points, {Math.round(label.bounds.width)} x{" "}
-                  {Math.round(label.bounds.height)}
-                </span>
+
+                <div className="label-metrics">
+                  <span>
+                    <strong>{label.points.length}</strong>
+                    <small>Points</small>
+                  </span>
+                  <span>
+                    <strong>
+                      {Math.round(label.bounds.width)} x {Math.round(label.bounds.height)}
+                    </strong>
+                    <small>Bounds</small>
+                  </span>
+                </div>
               </div>
+
               <div className="label-actions">
                 <button
                   type="button"
