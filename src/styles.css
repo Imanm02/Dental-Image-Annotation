@@ -251,6 +251,19 @@ button:disabled {
   padding: 16px;
 }
 
+.label-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.label-panel-heading span {
+  color: #667386;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .empty-note {
   margin: 12px 0 0;
   color: #667386;
@@ -273,19 +286,41 @@ button:disabled {
   border-radius: 8px;
   padding: 10px;
   background: #ffffff;
+  cursor: pointer;
 }
 
-.label-list strong,
+.label-list li.selected {
+  border-color: #0f6bff;
+  box-shadow: 0 0 0 2px rgba(15, 107, 255, 0.16);
+}
+
+.label-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.label-main label,
 .label-list span {
   display: block;
 }
 
-.label-list strong {
+.label-main label {
   color: #1f2a3a;
+  font-weight: 700;
 }
 
-.label-list div > span {
-  margin-top: 3px;
+.label-main input {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #c8d4e2;
+  border-radius: 7px;
+  padding: 7px 9px;
+  color: #17202d;
+}
+
+.label-main > span {
   color: #667386;
   font-size: 13px;
 }
@@ -296,6 +331,23 @@ button:disabled {
   height: 12px;
   margin-top: 4px;
   border-radius: 999px;
+}
+
+.label-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.label-actions button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 7px;
+  background: #e8eef6;
+  color: #283446;
+  cursor: pointer;
 }
 
 @media (max-width: 920px) {

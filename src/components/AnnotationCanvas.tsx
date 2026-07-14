@@ -26,8 +26,10 @@ type AnnotationCanvasProps = {
   image: ImageState;
   labels: LabelShape[];
   tool: ToolMode;
+  selectedLabelId: string | null;
   onAddLabel: (points: Point[]) => void;
   onCrop: (box: CropBox) => void;
+  onSelectLabel: (id: string) => void;
 };
 
 function toPath(points: Point[], close = true) {
@@ -44,8 +46,10 @@ export function AnnotationCanvas({
   image,
   labels,
   tool,
+  selectedLabelId,
   onAddLabel,
   onCrop,
+  onSelectLabel,
 }: AnnotationCanvasProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -176,19 +180,39 @@ export function AnnotationCanvas({
           preserveAspectRatio="none"
         />
 
-        {labels.map((label) => (
-          <path
-            key={label.id}
-            d={toPath(label.points)}
-            fill={label.color}
-            fillOpacity="0.2"
-            stroke={label.color}
-            strokeWidth={label.strokeWidth}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
+        {labels
+          .filter((label) => label.visible)
+          .map((label) => (
+            <g key={label.id}>
+              {selectedLabelId === label.id ? (
+                <path
+                  d={toPath(label.points)}
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth={label.strokeWidth + 6}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                />
+              ) : null}
+              <path
+                d={toPath(label.points)}
+                fill={label.color}
+                fillOpacity="0.22"
+                stroke={label.color}
+                strokeWidth={label.strokeWidth}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onSelectLabel(label.id);
+                }}
+              />
+            </g>
+          ))}
 
         {draftPath ? (
           <path

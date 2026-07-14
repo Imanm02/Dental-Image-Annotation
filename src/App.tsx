@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./styles.css";
 import { AnnotationCanvas } from "./components/AnnotationCanvas";
+import { LabelPanel } from "./components/LabelPanel";
 import { Toolbar } from "./components/Toolbar";
 import { SAMPLE_IMAGE } from "./data/sampleImage";
 import { downloadAnnotations } from "./lib/download";
@@ -28,6 +29,7 @@ function App() {
     () => savedState?.activeCrop ?? null,
   );
   const [labels, setLabels] = useState<LabelShape[]>(() => savedState?.labels ?? []);
+  const [selectedLabelId, setSelectedLabelId] = useState<string | null>(null);
 
   const image = useMemo<ImageState>(
     () => ({
@@ -47,29 +49,34 @@ function App() {
 
   function addLabel(points: Point[]) {
     const trimmedName = labelName.trim();
+    const id = crypto.randomUUID();
 
     setLabels((currentLabels) => [
       ...currentLabels,
       {
-        id: crypto.randomUUID(),
+        id,
         name: trimmedName.length > 0 ? trimmedName : "Tooth",
         color: labelColor,
         strokeWidth,
+        visible: true,
         points,
         bounds: getBounds(points),
         createdAt: new Date().toISOString(),
       },
     ]);
+    setSelectedLabelId(id);
   }
 
   function undoLastLabel() {
     setLabels((currentLabels) => currentLabels.slice(0, -1));
+    setSelectedLabelId(null);
   }
 
   function resetWorkspace(nextImage: AnnotatedImage) {
     setSourceImage(nextImage);
     setActiveCrop(null);
     setLabels([]);
+    setSelectedLabelId(null);
   }
 
   function handleImageSelect(file: File) {
@@ -109,6 +116,25 @@ function App() {
     });
   }
 
+  function renameLabel(id: string, name: string) {
+    setLabels((currentLabels) =>
+      currentLabels.map((label) => (label.id === id ? { ...label, name } : label)),
+    );
+  }
+
+  function toggleLabel(id: string) {
+    setLabels((currentLabels) =>
+      currentLabels.map((label) =>
+        label.id === id ? { ...label, visible: !label.visible } : label,
+      ),
+    );
+  }
+
+  function deleteLabel(id: string) {
+    setLabels((currentLabels) => currentLabels.filter((label) => label.id !== id));
+    setSelectedLabelId((currentId) => (currentId === id ? null : currentId));
+  }
+
   return (
     <main className="app-shell">
       <header className="app-header">
@@ -139,7 +165,10 @@ function App() {
           onUseSample={() => resetWorkspace(SAMPLE_IMAGE)}
           onExport={exportLabels}
           onUndo={undoLastLabel}
-          onClear={() => setLabels([])}
+          onClear={() => {
+            setLabels([]);
+            setSelectedLabelId(null);
+          }}
           onResetCrop={() => setActiveCrop(null)}
         />
 
@@ -153,37 +182,24 @@ function App() {
           </div>
 
           <AnnotationCanvas
-            image={image}
-            labels={labels}
-            tool={tool}
-            onAddLabel={addLabel}
-            onCrop={setActiveCrop}
-          />
-        </section>
+          image={image}
+          labels={labels}
+          tool={tool}
+          selectedLabelId={selectedLabelId}
+          onAddLabel={addLabel}
+          onCrop={setActiveCrop}
+          onSelectLabel={setSelectedLabelId}
+        />
+      </section>
 
-        <section className="label-panel" aria-label="Saved labels">
-          <h2>Labels</h2>
-          {labels.length === 0 ? (
-            <p className="empty-note">No labels yet</p>
-          ) : (
-            <ol className="label-list">
-              {labels.map((label, index) => (
-                <li key={label.id}>
-                  <span className="label-color" style={{ background: label.color }} />
-                  <div>
-                    <strong>
-                      {index + 1}. {label.name}
-                    </strong>
-                    <span>
-                      {label.points.length} points, {Math.round(label.bounds.width)} x{" "}
-                      {Math.round(label.bounds.height)}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
+        <LabelPanel
+          labels={labels}
+          selectedLabelId={selectedLabelId}
+          onSelectLabel={setSelectedLabelId}
+          onRenameLabel={renameLabel}
+          onToggleLabel={toggleLabel}
+          onDeleteLabel={deleteLabel}
+        />
       </div>
     </main>
   );

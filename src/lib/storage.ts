@@ -38,7 +38,18 @@ export function loadSavedState() {
 
     const parsed = JSON.parse(saved);
 
-    return isSavedState(parsed) ? parsed : null;
+    if (!isSavedState(parsed)) {
+      return null;
+    }
+
+    return {
+      ...parsed,
+      labels: parsed.labels.map((label) => ({
+        ...label,
+        strokeWidth: label.strokeWidth ?? 4,
+        visible: label.visible ?? true,
+      })),
+    };
   } catch {
     return null;
   }
