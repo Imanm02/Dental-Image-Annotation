@@ -1,4 +1,5 @@
-import type { AnnotatedImage, CropBox, LabelShape } from "../types/annotation";
+import { DEFAULT_VIEW_SETTINGS } from "../data/viewSettings";
+import type { AnnotatedImage, CropBox, LabelShape, ViewSettings } from "../types/annotation";
 
 const STORAGE_KEY = "dental-image-annotation-state";
 
@@ -6,6 +7,7 @@ export type SavedAnnotationState = {
   image: AnnotatedImage;
   activeCrop: CropBox | null;
   labels: LabelShape[];
+  viewSettings: ViewSettings;
   savedAt: string;
 };
 
@@ -49,6 +51,7 @@ export function loadSavedState() {
         strokeWidth: label.strokeWidth ?? 4,
         visible: label.visible ?? true,
       })),
+      viewSettings: parsed.viewSettings ?? DEFAULT_VIEW_SETTINGS,
     };
   } catch {
     return null;

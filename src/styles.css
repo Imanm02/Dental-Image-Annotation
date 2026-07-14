@@ -163,9 +163,17 @@ button:disabled {
 }
 
 .field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   color: #526173;
   font-size: 13px;
   font-weight: 700;
+}
+
+.field-label span {
+  color: #1f2a3a;
 }
 
 .tool-section input[type="text"],

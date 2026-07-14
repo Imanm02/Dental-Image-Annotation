@@ -12,6 +12,11 @@ export type Size = {
 
 export type CropBox = Point & Size;
 
+export type ViewSettings = {
+  brightness: number;
+  contrast: number;
+};
+
 export type LabelShape = {
   id: string;
   name: string;
@@ -36,6 +41,22 @@ export type ImageState = AnnotatedImage & {
 
 export type AnnotationExport = {
   image: ImageState;
-  labels: LabelShape[];
+  view: ViewSettings;
+  summary: {
+    labelCount: number;
+    visibleLabelCount: number;
+    hiddenLabelCount: number;
+    imageWidth: number;
+    imageHeight: number;
+    activeCrop: CropBox | null;
+  };
+  labels: Array<
+    LabelShape & {
+      pointCount: number;
+      area: number;
+      normalizedPoints: Point[];
+      normalizedBounds: CropBox;
+    }
+  >;
   exportedAt: string;
 };

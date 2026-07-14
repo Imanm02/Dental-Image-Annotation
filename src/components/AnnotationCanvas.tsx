@@ -7,7 +7,14 @@ import {
   isMeaningfulPath,
   normalizeBox,
 } from "../lib/geometry";
-import type { CropBox, ImageState, LabelShape, Point, ToolMode } from "../types/annotation";
+import type {
+  CropBox,
+  ImageState,
+  LabelShape,
+  Point,
+  ToolMode,
+  ViewSettings,
+} from "../types/annotation";
 
 type Draft =
   | {
@@ -27,6 +34,7 @@ type AnnotationCanvasProps = {
   labels: LabelShape[];
   tool: ToolMode;
   selectedLabelId: string | null;
+  viewSettings: ViewSettings;
   onAddLabel: (points: Point[]) => void;
   onCrop: (box: CropBox) => void;
   onSelectLabel: (id: string) => void;
@@ -47,6 +55,7 @@ export function AnnotationCanvas({
   labels,
   tool,
   selectedLabelId,
+  viewSettings,
   onAddLabel,
   onCrop,
   onSelectLabel,
@@ -178,6 +187,9 @@ export function AnnotationCanvas({
           width={image.naturalSize.width}
           height={image.naturalSize.height}
           preserveAspectRatio="none"
+          style={{
+            filter: `brightness(${viewSettings.brightness}%) contrast(${viewSettings.contrast}%)`,
+          }}
         />
 
         {labels

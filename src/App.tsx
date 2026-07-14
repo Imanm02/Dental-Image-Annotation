@@ -4,7 +4,9 @@ import { AnnotationCanvas } from "./components/AnnotationCanvas";
 import { LabelPanel } from "./components/LabelPanel";
 import { Toolbar } from "./components/Toolbar";
 import { SAMPLE_IMAGE } from "./data/sampleImage";
+import { DEFAULT_VIEW_SETTINGS } from "./data/viewSettings";
 import { downloadAnnotations } from "./lib/download";
+import { buildAnnotationExport } from "./lib/exportData";
 import { getBounds } from "./lib/geometry";
 import { loadSavedState, saveState } from "./lib/storage";
 import type {
@@ -14,6 +16,7 @@ import type {
   LabelShape,
   Point,
   ToolMode,
+  ViewSettings,
 } from "./types/annotation";
 
 function App() {
@@ -30,6 +33,9 @@ function App() {
   );
   const [labels, setLabels] = useState<LabelShape[]>(() => savedState?.labels ?? []);
   const [selectedLabelId, setSelectedLabelId] = useState<string | null>(null);
+  const [viewSettings, setViewSettings] = useState<ViewSettings>(
+    () => savedState?.viewSettings ?? DEFAULT_VIEW_SETTINGS,
+  );
 
   const image = useMemo<ImageState>(
     () => ({
@@ -44,8 +50,9 @@ function App() {
       image: sourceImage,
       activeCrop,
       labels,
+      viewSettings,
     });
-  }, [activeCrop, labels, sourceImage]);
+  }, [activeCrop, labels, sourceImage, viewSettings]);
 
   function addLabel(points: Point[]) {
     const trimmedName = labelName.trim();
@@ -77,6 +84,7 @@ function App() {
     setActiveCrop(null);
     setLabels([]);
     setSelectedLabelId(null);
+    setViewSettings(DEFAULT_VIEW_SETTINGS);
   }
 
   function handleImageSelect(file: File) {
@@ -109,11 +117,7 @@ function App() {
   }
 
   function exportLabels() {
-    downloadAnnotations({
-      image,
-      labels,
-      exportedAt: new Date().toISOString(),
-    });
+    downloadAnnotations(buildAnnotationExport(image, labels, viewSettings));
   }
 
   function renameLabel(id: string, name: string) {
@@ -155,12 +159,15 @@ function App() {
           labelColor={labelColor}
           strokeWidth={strokeWidth}
           imageName={sourceImage.name}
+          viewSettings={viewSettings}
           hasCrop={Boolean(activeCrop)}
           hasLabels={labels.length > 0}
           onToolChange={setTool}
           onLabelNameChange={setLabelName}
           onLabelColorChange={setLabelColor}
           onStrokeWidthChange={setStrokeWidth}
+          onViewSettingsChange={setViewSettings}
+          onResetView={() => setViewSettings(DEFAULT_VIEW_SETTINGS)}
           onImageSelect={handleImageSelect}
           onUseSample={() => resetWorkspace(SAMPLE_IMAGE)}
           onExport={exportLabels}
@@ -183,10 +190,11 @@ function App() {
 
           <AnnotationCanvas
           image={image}
-          labels={labels}
-          tool={tool}
-          selectedLabelId={selectedLabelId}
-          onAddLabel={addLabel}
+            labels={labels}
+            tool={tool}
+            selectedLabelId={selectedLabelId}
+            viewSettings={viewSettings}
+            onAddLabel={addLabel}
           onCrop={setActiveCrop}
           onSelectLabel={setSelectedLabelId}
         />

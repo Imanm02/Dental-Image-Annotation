@@ -1,5 +1,14 @@
-import { Crop, Download, Image, PenTool, RotateCcw, Trash2, Undo2 } from "lucide-react";
-import type { ToolMode } from "../types/annotation";
+import {
+  Crop,
+  Download,
+  Image,
+  PenTool,
+  RotateCcw,
+  SlidersHorizontal,
+  Trash2,
+  Undo2,
+} from "lucide-react";
+import type { ToolMode, ViewSettings } from "../types/annotation";
 
 const LABEL_COLORS = ["#e24b5b", "#2bb673", "#3b82f6", "#f59e0b", "#a855f7"];
 
@@ -9,12 +18,15 @@ type ToolbarProps = {
   labelColor: string;
   strokeWidth: number;
   imageName: string;
+  viewSettings: ViewSettings;
   hasCrop: boolean;
   hasLabels: boolean;
   onToolChange: (tool: ToolMode) => void;
   onLabelNameChange: (name: string) => void;
   onLabelColorChange: (color: string) => void;
   onStrokeWidthChange: (width: number) => void;
+  onViewSettingsChange: (settings: ViewSettings) => void;
+  onResetView: () => void;
   onImageSelect: (file: File) => void;
   onUseSample: () => void;
   onExport: () => void;
@@ -29,12 +41,15 @@ export function Toolbar({
   labelColor,
   strokeWidth,
   imageName,
+  viewSettings,
   hasCrop,
   hasLabels,
   onToolChange,
   onLabelNameChange,
   onLabelColorChange,
   onStrokeWidthChange,
+  onViewSettingsChange,
+  onResetView,
   onImageSelect,
   onUseSample,
   onExport,
@@ -66,6 +81,46 @@ export function Toolbar({
         <button className="tool-button" type="button" title="Use sample" onClick={onUseSample}>
           <RotateCcw size={18} aria-hidden="true" />
           <span>Use sample</span>
+        </button>
+      </section>
+
+      <section className="tool-section">
+        <h2>View</h2>
+        <label className="field-label" htmlFor="brightness">
+          Brightness <span>{viewSettings.brightness}%</span>
+        </label>
+        <input
+          id="brightness"
+          type="range"
+          min="60"
+          max="140"
+          value={viewSettings.brightness}
+          onChange={(event) =>
+            onViewSettingsChange({
+              ...viewSettings,
+              brightness: Number(event.target.value),
+            })
+          }
+        />
+        <label className="field-label" htmlFor="contrast">
+          Contrast <span>{viewSettings.contrast}%</span>
+        </label>
+        <input
+          id="contrast"
+          type="range"
+          min="75"
+          max="180"
+          value={viewSettings.contrast}
+          onChange={(event) =>
+            onViewSettingsChange({
+              ...viewSettings,
+              contrast: Number(event.target.value),
+            })
+          }
+        />
+        <button className="tool-button" type="button" title="Reset view" onClick={onResetView}>
+          <SlidersHorizontal size={18} aria-hidden="true" />
+          <span>Reset view</span>
         </button>
       </section>
 
