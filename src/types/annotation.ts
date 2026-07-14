@@ -16,6 +16,7 @@ export type LabelShape = {
   id: string;
   name: string;
   color: string;
+  strokeWidth: number;
   points: Point[];
   bounds: CropBox;
   createdAt: string;

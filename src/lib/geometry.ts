@@ -21,6 +21,15 @@ export function distance(a: Point, b: Point) {
 }
 
 export function getBounds(points: Point[]): CropBox {
+  if (points.length === 0) {
+    return {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    };
+  }
+
   const xs = points.map((point) => point.x);
   const ys = points.map((point) => point.y);
   const left = Math.min(...xs);
@@ -53,5 +62,11 @@ export function isMeaningfulBox(box: CropBox, minSize = 16) {
 }
 
 export function isMeaningfulPath(points: Point[], minPoints = 4) {
-  return points.length >= minPoints && distance(points[0], points[points.length - 1]) > 2;
+  if (points.length < minPoints) {
+    return false;
+  }
+
+  const bounds = getBounds(points);
+
+  return bounds.width >= 8 && bounds.height >= 8;
 }
