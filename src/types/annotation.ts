@@ -22,15 +22,19 @@ export type LabelShape = {
   createdAt: string;
 };
 
-export type ImageState = {
+export type AnnotatedImage = {
   id: string;
   name: string;
   src: string;
   naturalSize: Size;
+};
+
+export type ImageState = AnnotatedImage & {
   activeCrop: CropBox | null;
 };
 
 export type AnnotationExport = {
   image: ImageState;
   labels: LabelShape[];
+  exportedAt: string;
 };

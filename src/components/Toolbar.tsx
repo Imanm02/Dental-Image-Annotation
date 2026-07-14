@@ -1,4 +1,4 @@
-import { Crop, PenTool, RotateCcw, Trash2, Undo2 } from "lucide-react";
+import { Crop, Download, Image, PenTool, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import type { ToolMode } from "../types/annotation";
 
 const LABEL_COLORS = ["#e24b5b", "#2bb673", "#3b82f6", "#f59e0b", "#a855f7"];
@@ -8,12 +8,16 @@ type ToolbarProps = {
   labelName: string;
   labelColor: string;
   strokeWidth: number;
+  imageName: string;
   hasCrop: boolean;
   hasLabels: boolean;
   onToolChange: (tool: ToolMode) => void;
   onLabelNameChange: (name: string) => void;
   onLabelColorChange: (color: string) => void;
   onStrokeWidthChange: (width: number) => void;
+  onImageSelect: (file: File) => void;
+  onUseSample: () => void;
+  onExport: () => void;
   onUndo: () => void;
   onClear: () => void;
   onResetCrop: () => void;
@@ -24,18 +28,47 @@ export function Toolbar({
   labelName,
   labelColor,
   strokeWidth,
+  imageName,
   hasCrop,
   hasLabels,
   onToolChange,
   onLabelNameChange,
   onLabelColorChange,
   onStrokeWidthChange,
+  onImageSelect,
+  onUseSample,
+  onExport,
   onUndo,
   onClear,
   onResetCrop,
 }: ToolbarProps) {
   return (
     <aside className="tool-panel" aria-label="Annotation tools">
+      <section className="tool-section">
+        <h2>Image</h2>
+        <p className="image-name">{imageName}</p>
+        <label className="file-trigger" title="Choose image">
+          <Image size={18} aria-hidden="true" />
+          <span>Choose image</span>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+
+              if (file) {
+                onImageSelect(file);
+                event.currentTarget.value = "";
+              }
+            }}
+          />
+        </label>
+        <button className="tool-button" type="button" title="Use sample" onClick={onUseSample}>
+          <RotateCcw size={18} aria-hidden="true" />
+          <span>Use sample</span>
+        </button>
+      </section>
+
       <section className="tool-section">
         <h2>Tools</h2>
         <div className="segmented-control" role="group" aria-label="Tool mode">
@@ -115,6 +148,10 @@ export function Toolbar({
           <button type="button" title="Clear labels" onClick={onClear} disabled={!hasLabels}>
             <Trash2 size={18} aria-hidden="true" />
             <span>Clear</span>
+          </button>
+          <button type="button" title="Download JSON" onClick={onExport} disabled={!hasLabels}>
+            <Download size={18} aria-hidden="true" />
+            <span>Download JSON</span>
           </button>
         </div>
       </section>

@@ -1,0 +1,55 @@
+import type { AnnotatedImage, CropBox, LabelShape } from "../types/annotation";
+
+const STORAGE_KEY = "dental-image-annotation-state";
+
+export type SavedAnnotationState = {
+  image: AnnotatedImage;
+  activeCrop: CropBox | null;
+  labels: LabelShape[];
+  savedAt: string;
+};
+
+function isSavedState(value: unknown): value is SavedAnnotationState {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const state = value as Partial<SavedAnnotationState>;
+
+  return Boolean(
+    state.image &&
+      typeof state.image.id === "string" &&
+      typeof state.image.name === "string" &&
+      typeof state.image.src === "string" &&
+      state.image.naturalSize &&
+      typeof state.image.naturalSize.width === "number" &&
+      typeof state.image.naturalSize.height === "number" &&
+      Array.isArray(state.labels),
+  );
+}
+
+export function loadSavedState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) {
+      return null;
+    }
+
+    const parsed = JSON.parse(saved);
+
+    return isSavedState(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveState(state: Omit<SavedAnnotationState, "savedAt">) {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      ...state,
+      savedAt: new Date().toISOString(),
+    }),
+  );
+}

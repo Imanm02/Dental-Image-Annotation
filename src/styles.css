@@ -130,7 +130,8 @@ button:disabled {
 }
 
 .tool-button,
-.action-grid button {
+.action-grid button,
+.file-trigger {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -142,11 +143,23 @@ button:disabled {
   color: #283446;
   cursor: pointer;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .tool-button.active {
   background: #0f6bff;
   color: #ffffff;
+}
+
+.image-name {
+  margin: -4px 0 0;
+  color: #667386;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.file-trigger input {
+  display: none;
 }
 
 .field-label {
