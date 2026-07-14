@@ -4,15 +4,23 @@ I built this for the Zharfa front-end task. The goal is a one-page panel where a
 
 The app is written with React, TypeScript, and Vite. I kept the state small and direct so the UI can be changed without digging through a lot of setup code.
 
+## Screenshots
+
+![Desktop annotation workspace](docs/screenshots/desktop.png)
+
+![Mobile annotation workspace](docs/screenshots/mobile.png)
+
 ## What works
 
 - Draw closed labels with the pen tool
 - Crop the visible image area with the crop tool
 - Upload another dental image from the local machine
 - Restore the sample image
+- Select, rename, hide, or delete each label
+- Tune brightness and contrast while keeping coordinates unchanged
 - Undo the last label or clear all labels
 - Save the current work in local storage
-- Download labels as JSON with image size, crop data, bounds, and point coordinates
+- Download labels as JSON with image size, crop data, bounds, point coordinates, and normalized points
 
 ## Run it
 
