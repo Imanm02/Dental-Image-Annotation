@@ -4,6 +4,7 @@ import { DEFAULT_VIEW_SETTINGS } from "../data/viewSettings";
 import type { LabelShape } from "../types/annotation";
 import { buildAnnotationExport } from "./exportData";
 import { getBounds } from "./geometry";
+import { parseAnnotationExport } from "./importData";
 
 const points = [
   { x: 123.45678, y: 180 }, { x: 336, y: 180 }, { x: 336, y: 360 }, { x: 132, y: 360 },
@@ -32,8 +33,22 @@ describe("annotation export", () => {
     expect(payload.labels[0].normalizedPoints[0]).toEqual({ x: 0.1029, y: 0.25 });
     expect(payload.labels[0].normalizedBounds.height).toBe(0.25);
     expect(payload.labels[0].pointCount).toBe(4);
-    expect(payload.labels[0].area).toBe(38257.7796);
+    expect(payload.labels[0].area).toBe(38257.776);
     expect(label.points[0].x).toBe(123.45678);
+  });
+
+  it("keeps fractional points, bounds, area and edge crops stable when reopened", () => {
+    const x = 100.00005;
+    const first = buildAnnotationExport(
+      { ...SAMPLE_IMAGE, activeCrop: { x, y: 30, width: 1200 - x, height: 630.00055 } },
+      [label], DEFAULT_VIEW_SETTINGS,
+    );
+    expect(first.image.activeCrop!.x + first.image.activeCrop!.width).toBe(1200);
+
+    const reopened = parseAnnotationExport(JSON.stringify(first));
+    const second = buildAnnotationExport({ ...reopened.image, activeCrop: reopened.activeCrop }, reopened.labels, reopened.viewSettings);
+
+    expect(second).toEqual({ ...first, exportedAt: second.exportedAt });
   });
 
   it("keeps hidden labels and records both visibility counts", () => {

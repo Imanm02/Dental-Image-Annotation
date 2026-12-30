@@ -68,7 +68,9 @@ describe("annotation import", () => {
     expect(() => read(SAMPLE_IMAGE, [{ ...label, points: [...points, { x: 1201, y: 0 }] }]))
       .toThrow("point outside the image");
     expect(() => read({ ...SAMPLE_IMAGE, activeCrop: { x: 1000, y: 0, width: 250, height: 450 } }, []))
-      .toThrow("crop falls outside");
+      .toThrow("falls outside");
+    expect(() => read({ ...SAMPLE_IMAGE, activeCrop: { x: 0, y: 0, width: 0.0001, height: 10 } }, []))
+      .toThrow("crop is too small");
   });
 
   it("rejects invalid JSON, image dimensions, labels and view settings", () => {

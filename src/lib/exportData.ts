@@ -7,6 +7,7 @@ import type {
   Size,
   ViewSettings,
 } from "../types/annotation";
+import { getBounds, normalizeBox as boxBetween } from "./geometry";
 
 function round(value: number) {
   return Number(value.toFixed(4));
@@ -50,11 +51,17 @@ export function buildAnnotationExport(
   view: ViewSettings,
 ): AnnotationExport {
   const visibleLabelCount = labels.filter((label) => label.visible).length;
+  const crop = image.activeCrop;
+  // Round both edges so an exported crop cannot extend beyond the image.
+  const activeCrop = crop ? roundBox(boxBetween(roundPoint(crop), roundPoint({
+    x: crop.x + crop.width,
+    y: crop.y + crop.height,
+  }))) : null;
 
   return {
     image: {
       ...image,
-      activeCrop: image.activeCrop ? roundBox(image.activeCrop) : null,
+      activeCrop,
     },
     view,
     summary: {
@@ -63,17 +70,21 @@ export function buildAnnotationExport(
       hiddenLabelCount: labels.length - visibleLabelCount,
       imageWidth: image.naturalSize.width,
       imageHeight: image.naturalSize.height,
-      activeCrop: image.activeCrop ? roundBox(image.activeCrop) : null,
+      activeCrop,
     },
-    labels: labels.map((label) => ({
-      ...label,
-      bounds: roundBox(label.bounds),
-      points: label.points.map(roundPoint),
-      pointCount: label.points.length,
-      area: round(label.bounds.width * label.bounds.height),
-      normalizedPoints: label.points.map((point) => normalizePoint(point, image.naturalSize)),
-      normalizedBounds: normalizeBox(label.bounds, image.naturalSize),
-    })),
+    labels: labels.map((label) => {
+      const points = label.points.map(roundPoint);
+      const bounds = getBounds(points);
+      return {
+        ...label,
+        bounds: roundBox(bounds),
+        points,
+        pointCount: points.length,
+        area: round(bounds.width * bounds.height),
+        normalizedPoints: points.map((point) => normalizePoint(point, image.naturalSize)),
+        normalizedBounds: normalizeBox(bounds, image.naturalSize),
+      };
+    }),
     exportedAt: new Date().toISOString(),
   };
 }

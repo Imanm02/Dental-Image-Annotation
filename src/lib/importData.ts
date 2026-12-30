@@ -44,10 +44,10 @@ function readCrop(value: unknown, size: Size): CropBox | null {
   const { x, y, width, height } = record(value);
   // Older exports rounded the crop origin and size separately.
   const tolerance = 0.00015;
-  if (!isBetween(x, 0, size.width) || !isBetween(y, 0, size.height) ||
-      !isBetween(width, 0.0001, size.width - x + tolerance) ||
-      !isBetween(height, 0.0001, size.height - y + tolerance) || x === size.width || y === size.height) {
-    throw new Error("The JSON crop falls outside the image.");
+  if (!isBetween(x, 0, size.width - 1) || !isBetween(y, 0, size.height - 1) ||
+      !isBetween(width, 1, size.width - x + tolerance) ||
+      !isBetween(height, 1, size.height - y + tolerance)) {
+    throw new Error("The JSON crop is too small or falls outside the image.");
   }
 
   return { x, y, width: Math.min(width, size.width - x), height: Math.min(height, size.height - y) };

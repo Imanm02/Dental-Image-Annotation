@@ -37,7 +37,7 @@ test("reopens an uploaded image and its labels after export and refresh", async 
   const restored = await downloadJSON(page);
   expect(restored.image).toEqual(payload.image);
   expect(restored.view).toEqual(payload.view);
-  expect(restored.labels[0].points).toEqual(payload.labels[0].points);
+  expect(restored.labels).toEqual(payload.labels);
   expect(errors).toEqual([]);
 });
 
