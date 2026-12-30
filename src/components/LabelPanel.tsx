@@ -1,10 +1,11 @@
-import { Eye, EyeOff, Trash2 } from "lucide-react";
+import { Eye, EyeOff, MousePointer2, Trash2 } from "lucide-react";
 import type { LabelShape } from "../types/annotation";
 
 type LabelPanelProps = {
   labels: LabelShape[];
   selectedLabelId: string | null;
   onSelectLabel: (id: string) => void;
+  onEditLabel: (id: string) => void;
   onRenameLabel: (id: string, name: string) => void;
   onToggleLabel: (id: string) => void;
   onDeleteLabel: (id: string) => void;
@@ -14,6 +15,7 @@ export function LabelPanel({
   labels,
   selectedLabelId,
   onSelectLabel,
+  onEditLabel,
   onRenameLabel,
   onToggleLabel,
   onDeleteLabel,
@@ -78,6 +80,18 @@ export function LabelPanel({
               </div>
 
               <div className="label-actions">
+                <button
+                  type="button"
+                  title="Edit outline"
+                  aria-label="Edit outline"
+                  disabled={!label.visible}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onEditLabel(label.id);
+                  }}
+                >
+                  <MousePointer2 size={16} aria-hidden="true" />
+                </button>
                 <button
                   type="button"
                   title={label.visible ? "Hide label" : "Show label"}

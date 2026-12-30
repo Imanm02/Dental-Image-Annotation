@@ -187,9 +187,9 @@ export function Toolbar({
       <section className="tool-section">
         <h2>Actions</h2>
         <div className="action-grid">
-          <button type="button" title="Undo" onClick={onUndo} disabled={!hasLabels}>
+          <button type="button" title="Undo last label" onClick={onUndo} disabled={!hasLabels}>
             <Undo2 size={18} aria-hidden="true" />
-            <span>Undo</span>
+            <span>Undo label</span>
           </button>
           <button type="button" title="Reset crop" onClick={onResetCrop} disabled={!hasCrop}>
             <RotateCcw size={18} aria-hidden="true" />

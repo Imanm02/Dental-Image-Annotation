@@ -14,7 +14,7 @@ export function panView(view: CropBox, frame: CropBox, offset: Point): CropBox {
 
 export function zoomView(view: CropBox, frame: CropBox, factor: number): CropBox {
   const scale = clamp((frame.width / view.width) * factor, 1, MAX_ZOOM);
-  if (scale === 1) {
+  if (scale <= 1 + Number.EPSILON * 4) {
     return frame;
   }
 

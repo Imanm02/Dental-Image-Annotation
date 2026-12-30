@@ -1,9 +1,10 @@
-import { Crop, Hand, Maximize, PenTool, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, Crop, Hand, Maximize, MousePointer2, PenTool, ZoomIn, ZoomOut } from "lucide-react";
 import { MAX_ZOOM } from "../lib/viewport";
 import type { ToolMode } from "../types/annotation";
 
 const TOOLS = [
   { id: "pen", name: "Pen", Icon: PenTool },
+  { id: "edit", name: "Edit points", Icon: MousePointer2 },
   { id: "crop", name: "Crop", Icon: Crop },
   { id: "pan", name: "Pan", Icon: Hand },
 ] as const;
@@ -14,9 +15,10 @@ type CanvasControlsProps = {
   onToolChange: (mode: ToolMode) => void;
   onZoom: (direction: -1 | 1) => void;
   onFit: () => void;
+  pointNavigation?: { index: number; total: number; countInView: number; onStep: (direction: -1 | 1) => void };
 };
 
-export function CanvasControls({ tool, zoom, onToolChange, onZoom, onFit }: CanvasControlsProps) {
+export function CanvasControls({ tool, zoom, onToolChange, onZoom, onFit, pointNavigation }: CanvasControlsProps) {
   const percentage = Math.round(100 * zoom);
 
   return (
@@ -41,6 +43,21 @@ export function CanvasControls({ tool, zoom, onToolChange, onZoom, onFit }: Canv
           <Maximize size={18} aria-hidden="true" />
         </button>
       </div>
+      {pointNavigation && (
+        <div className="canvas-button-group point-controls" role="group" aria-label="Outline point selection">
+          <button type="button" title="Previous point" aria-label="Previous point"
+            disabled={pointNavigation.countInView < 2} onClick={() => pointNavigation.onStep(-1)}>
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <output aria-label="Selected point">
+            {pointNavigation.index + 1} / {pointNavigation.total}
+          </output>
+          <button type="button" title="Next point" aria-label="Next point"
+            disabled={pointNavigation.countInView < 2} onClick={() => pointNavigation.onStep(1)}>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

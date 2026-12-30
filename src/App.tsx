@@ -11,6 +11,7 @@ import { getBounds } from "./lib/geometry";
 import { MAX_JSON_BYTES, openLocalImage, readImageSize } from "./lib/imageFiles";
 import { parseAnnotationExport } from "./lib/importData";
 import { loadSavedState, saveState } from "./lib/storage";
+import { moveVertex } from "./lib/vertices";
 import type {
   Point,
   ToolMode,
@@ -223,6 +224,11 @@ function App() {
             onToolChange={setTool}
             onAddLabel={addLabel}
             onCrop={(box) => setWorkspace((current) => ({ ...current, activeCrop: box }))}
+            onSelectLabel={setSelectedLabelId}
+            onMoveVertex={(id, index, point) => setWorkspace((current) => ({
+              ...current,
+              labels: current.labels.map((label) => label.id === id ? moveVertex(label, index, point) : label),
+            }))}
           />
         </section>
 
@@ -246,6 +252,10 @@ function App() {
             labels={labels}
             selectedLabelId={selectedLabelId}
             onSelectLabel={setSelectedLabelId}
+            onEditLabel={(id) => {
+              setSelectedLabelId(id);
+              setTool("edit");
+            }}
             onRenameLabel={renameLabel}
             onToggleLabel={toggleLabel}
             onDeleteLabel={deleteLabel}

@@ -384,13 +384,18 @@ button:disabled {
   color: #ffffff;
 }
 
-.zoom-controls output {
+.canvas-button-group output {
   min-width: 48px;
   color: #223047;
   font-size: 13px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+.point-controls output {
+  min-width: 70px;
+  padding-inline: 4px;
 }
 
 .canvas-frame {
@@ -426,6 +431,19 @@ button:disabled {
 
 .annotation-canvas.tool-pan {
   cursor: grab;
+}
+
+.annotation-canvas.tool-edit {
+  cursor: default;
+}
+
+.annotation-canvas.tool-edit [data-outline] {
+  cursor: pointer;
+}
+
+.annotation-canvas:focus-visible {
+  outline: 2px solid #72baff;
+  outline-offset: -3px;
 }
 
 .annotation-canvas.dragging {
@@ -727,6 +745,6 @@ button:disabled {
 
   .label-actions {
     grid-column: 2;
-    grid-template-columns: repeat(2, 32px);
+    grid-template-columns: repeat(3, 32px);
   }
 }
