@@ -1,6 +1,7 @@
 import {
   Crop,
   Download,
+  FolderOpen,
   Image,
   PenTool,
   RotateCcw,
@@ -8,6 +9,8 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
+import { VIEW_LIMITS } from "../data/viewSettings";
+import { IMAGE_ACCEPT } from "../lib/imageFiles";
 import type { ToolMode, ViewSettings } from "../types/annotation";
 
 const LABEL_COLORS = ["#e24b5b", "#2bb673", "#3b82f6", "#f59e0b", "#a855f7"];
@@ -21,6 +24,7 @@ type ToolbarProps = {
   viewSettings: ViewSettings;
   hasCrop: boolean;
   hasLabels: boolean;
+  notice: { text: string; error?: boolean } | null;
   onToolChange: (tool: ToolMode) => void;
   onLabelNameChange: (name: string) => void;
   onLabelColorChange: (color: string) => void;
@@ -29,6 +33,7 @@ type ToolbarProps = {
   onResetView: () => void;
   onImageSelect: (file: File) => void;
   onUseSample: () => void;
+  onImport: (file: File) => void;
   onExport: () => void;
   onUndo: () => void;
   onClear: () => void;
@@ -44,6 +49,7 @@ export function Toolbar({
   viewSettings,
   hasCrop,
   hasLabels,
+  notice,
   onToolChange,
   onLabelNameChange,
   onLabelColorChange,
@@ -52,6 +58,7 @@ export function Toolbar({
   onResetView,
   onImageSelect,
   onUseSample,
+  onImport,
   onExport,
   onUndo,
   onClear,
@@ -66,8 +73,9 @@ export function Toolbar({
           <Image size={18} aria-hidden="true" />
           <span>Choose image</span>
           <input
+            className="sr-only"
             type="file"
-            accept="image/*"
+            accept={IMAGE_ACCEPT}
             onChange={(event) => {
               const file = event.target.files?.[0];
 
@@ -82,6 +90,27 @@ export function Toolbar({
           <RotateCcw size={18} aria-hidden="true" />
           <span>Use sample</span>
         </button>
+        <label className="file-trigger" title="Open JSON">
+          <FolderOpen size={18} aria-hidden="true" />
+          <span>Open JSON</span>
+          <input
+            className="sr-only"
+            type="file"
+            accept="application/json,.json"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) {
+                onImport(file);
+                event.currentTarget.value = "";
+              }
+            }}
+          />
+        </label>
+        {notice && (
+          <p className={`file-notice${notice.error ? " error" : ""}`} role={notice.error ? "alert" : "status"}>
+            {notice.text}
+          </p>
+        )}
       </section>
 
       <section className="tool-section">
@@ -92,8 +121,7 @@ export function Toolbar({
         <input
           id="brightness"
           type="range"
-          min="60"
-          max="140"
+          {...VIEW_LIMITS.brightness}
           value={viewSettings.brightness}
           onChange={(event) =>
             onViewSettingsChange({
@@ -108,8 +136,7 @@ export function Toolbar({
         <input
           id="contrast"
           type="range"
-          min="75"
-          max="180"
+          {...VIEW_LIMITS.contrast}
           value={viewSettings.contrast}
           onChange={(event) =>
             onViewSettingsChange({
@@ -204,7 +231,7 @@ export function Toolbar({
             <Trash2 size={18} aria-hidden="true" />
             <span>Clear</span>
           </button>
-          <button type="button" title="Download JSON" onClick={onExport} disabled={!hasLabels}>
+          <button type="button" title="Download JSON" onClick={onExport}>
             <Download size={18} aria-hidden="true" />
             <span>Download JSON</span>
           </button>

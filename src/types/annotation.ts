@@ -39,6 +39,13 @@ export type ImageState = AnnotatedImage & {
   activeCrop: CropBox | null;
 };
 
+export type WorkspaceData = {
+  image: AnnotatedImage;
+  activeCrop: CropBox | null;
+  labels: LabelShape[];
+  viewSettings: ViewSettings;
+};
+
 export type AnnotationExport = {
   image: ImageState;
   view: ViewSettings;

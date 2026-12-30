@@ -30,16 +30,22 @@ export function getBounds(points: Point[]): CropBox {
     };
   }
 
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  const left = Math.min(...xs);
-  const top = Math.min(...ys);
+  let { x: left, y: top } = points[0];
+  let right = left;
+  let bottom = top;
+
+  for (const { x, y } of points) {
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x);
+    bottom = Math.max(bottom, y);
+  }
 
   return {
     x: left,
     y: top,
-    width: Math.max(...xs) - left,
-    height: Math.max(...ys) - top,
+    width: right - left,
+    height: bottom - top,
   };
 }
 
