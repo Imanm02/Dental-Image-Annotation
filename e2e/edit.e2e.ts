@@ -21,9 +21,13 @@ test("moves a chosen point with a drag and the keyboard", async ({ page }) => {
   await page.getByRole("button", { name: "Edit points" }).click();
   await drawOnImage(page, [{ x: 490, y: 350 }]);
   await expect(page.getByLabel("Selected point")).toHaveText("1 / 4");
+  const handle = canvas(page).locator("[data-active-vertex]");
+  const handleSize = () => handle.evaluate((element) => element.getBoundingClientRect().width);
+  await expect.poll(handleSize).toBeCloseTo(11, 0);
   await page.getByRole("button", { name: "Next point" }).click();
   await expect(page.getByLabel("Selected point")).toHaveText("2 / 4");
   await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(handleSize).toBeCloseTo(11, 0);
   await drawOnImage(page, [outline.points[0], { x: 370, y: 245 }]);
   await expect(page.getByLabel("Selected point")).toHaveText("1 / 4");
   await expect(canvas(page)).toBeFocused();
@@ -81,5 +85,11 @@ test.describe("phone workspace", () => {
     expect(Math.abs(moved[0].y - 230)).toBeLessThan(5);
     expect(moved.slice(1)).toEqual(outline.points.slice(1));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const stage = (await canvas(page).boundingBox())!;
+    expect(stage.y + stage.height).toBeLessThanOrEqual(844);
+
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 });

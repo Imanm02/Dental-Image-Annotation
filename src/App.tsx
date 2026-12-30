@@ -167,6 +167,38 @@ function App() {
       </header>
 
       <div className="annotation-layout">
+        <section className="image-panel" aria-label="Image annotation area">
+          <div className="panel-heading">
+            <div>
+              <p className="panel-kicker">Image workspace</p>
+              <h2>{image.name}</h2>
+            </div>
+            <div className="workspace-meta" aria-label="Image details">
+              <span>{imageSizeLabel}</span>
+              <span>{viewSettings.contrast}% contrast</span>
+            </div>
+          </div>
+
+          {storageNotice && <p className="storage-notice" role="alert">{storageNotice}</p>}
+
+          <AnnotationCanvas
+            key={`${canvasRevision}:${JSON.stringify(activeCrop)}`}
+            image={image}
+            labels={labels}
+            tool={tool}
+            selectedLabelId={selectedLabelId}
+            viewSettings={viewSettings}
+            onToolChange={setTool}
+            onAddLabel={addLabel}
+            onCrop={(box) => setWorkspace((current) => ({ ...current, activeCrop: box }))}
+            onSelectLabel={setSelectedLabelId}
+            onMoveVertex={(id, index, point) => setWorkspace((current) => ({
+              ...current,
+              labels: current.labels.map((label) => label.id === id ? moveVertex(label, index, point) : label),
+            }))}
+          />
+        </section>
+
         <Toolbar
           labelName={labelName}
           labelColor={labelColor}
@@ -199,38 +231,6 @@ function App() {
           }}
           onResetCrop={() => setWorkspace((current) => ({ ...current, activeCrop: null }))}
         />
-
-        <section className="image-panel" aria-label="Image annotation area">
-          <div className="panel-heading">
-            <div>
-              <p className="panel-kicker">Image workspace</p>
-              <h2>{image.name}</h2>
-            </div>
-            <div className="workspace-meta" aria-label="Image details">
-              <span>{imageSizeLabel}</span>
-              <span>{viewSettings.contrast}% contrast</span>
-            </div>
-          </div>
-
-          {storageNotice && <p className="storage-notice" role="alert">{storageNotice}</p>}
-
-          <AnnotationCanvas
-            key={`${canvasRevision}:${JSON.stringify(activeCrop)}`}
-            image={image}
-            labels={labels}
-            tool={tool}
-            selectedLabelId={selectedLabelId}
-            viewSettings={viewSettings}
-            onToolChange={setTool}
-            onAddLabel={addLabel}
-            onCrop={(box) => setWorkspace((current) => ({ ...current, activeCrop: box }))}
-            onSelectLabel={setSelectedLabelId}
-            onMoveVertex={(id, index, point) => setWorkspace((current) => ({
-              ...current,
-              labels: current.labels.map((label) => label.id === id ? moveVertex(label, index, point) : label),
-            }))}
-          />
-        </section>
 
         <aside className="review-panel" aria-label="Review panel">
           <div className="review-card">

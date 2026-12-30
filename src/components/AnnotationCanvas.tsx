@@ -1,5 +1,5 @@
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   clampPointToBox,
   distance,
@@ -10,7 +10,7 @@ import {
 } from "../lib/geometry";
 import { panView, zoomView, ZOOM_STEP } from "../lib/viewport";
 import { nearestVertex } from "../lib/vertices";
-import type { CropBox, ImageState, LabelShape, Point, ToolMode, ViewSettings } from "../types/annotation";
+import type { CropBox, ImageState, LabelShape, Point, Size, ToolMode, ViewSettings } from "../types/annotation";
 import { CanvasControls } from "./CanvasControls";
 
 type CanvasPointerEvent = ReactPointerEvent<SVGSVGElement>;
@@ -51,6 +51,8 @@ export function AnnotationCanvas({
   onSelectLabel, onMoveVertex,
 }: AnnotationCanvasProps) {
   const clipId = useId();
+  const canvasRef = useRef<SVGSVGElement | null>(null);
+  const [canvasSize, setCanvasSize] = useState<Size | null>(null);
   const draftRef = useRef<Draft | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [viewport, setViewport] = useState<CropBox | null>(null);
@@ -58,12 +60,26 @@ export function AnnotationCanvas({
   const frame = image.activeCrop ?? { x: 0, y: 0, ...image.naturalSize };
   const view = viewport ?? frame;
   const zoom = frame.width / view.width;
+  const screenUnit = canvasSize?.width && canvasSize.height
+    ? Math.max(view.width / canvasSize.width, view.height / canvasSize.height)
+    : 1;
   const draftCrop = draft?.kind === "crop" ? normalizeBox(draft.start, draft.current) : null;
   const editing = tool === "edit" ? labels.find((label) => label.id === selectedLabelId && label.visible) : undefined;
   const indices = editing?.points.flatMap((point, index) => isPointInBox(point, view) ? [index] : []) ?? [];
   const activeIndex = pointSelection?.labelId === editing?.id && pointSelection && indices.includes(pointSelection.index)
     ? pointSelection.index
     : indices[0];
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setCanvasSize({ width, height });
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
 
   function showDraft(next: Draft | null) {
     draftRef.current = next;
@@ -212,6 +228,7 @@ export function AnnotationCanvas({
       <div className="canvas-frame">
         <div className="canvas-shell">
           <svg
+            ref={canvasRef}
             className={`annotation-canvas tool-${tool}${draft?.kind === "pan" || draft?.kind === "vertex" ? " dragging" : ""}`}
             viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
             role={tool === "edit" || tool === "pan" ? "group" : "img"}
@@ -261,15 +278,13 @@ export function AnnotationCanvas({
 
               {editing && indices.filter((index) => index !== activeIndex).map((index) => {
                 const { x, y } = editing.points[index];
-                return <circle key={index} cx={x} cy={y} r="0.01" stroke="#f0f5ff" strokeWidth="5" vectorEffect="non-scaling-stroke" />;
+                return <circle key={index} cx={x} cy={y} r={2.75 * screenUnit} fill="#ffffff"
+                  stroke="#1e3452" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />;
               })}
 
               {activePoint && (
-                <g aria-hidden="true">
-                  <circle cx={activePoint.x} cy={activePoint.y} r="0.01" stroke="#08111b" strokeWidth="14" vectorEffect="non-scaling-stroke" />
-                  <circle cx={activePoint.x} cy={activePoint.y} r="0.01" stroke="#ffffff" strokeWidth="11" vectorEffect="non-scaling-stroke" />
-                  <circle cx={activePoint.x} cy={activePoint.y} r="0.01" stroke="#1167e8" strokeWidth="7" vectorEffect="non-scaling-stroke" />
-                </g>
+                <circle data-active-vertex="" aria-hidden="true" cx={activePoint.x} cy={activePoint.y}
+                  r={5.5 * screenUnit} fill="#1167e8" stroke="#ffffff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               )}
 
               {draft?.kind === "pen" && (

@@ -139,6 +139,7 @@ button:disabled {
   display: grid;
   align-items: start;
   grid-template-columns: 286px minmax(0, 1fr) 330px;
+  grid-template-areas: "settings canvas review";
   gap: 16px;
   flex: 1;
   min-height: 0;
@@ -155,6 +156,7 @@ button:disabled {
 }
 
 .tool-panel {
+  grid-area: settings;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -192,6 +194,7 @@ button:disabled {
 
 .action-grid {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -218,6 +221,22 @@ button:disabled {
 .file-trigger:hover {
   border-color: #bdd0e7;
   background: #e6eef9;
+}
+
+.action-grid button {
+  gap: 5px;
+  padding-inline: 8px;
+  font-size: 13px;
+}
+
+.action-grid button svg {
+  flex: none;
+}
+
+.action-grid button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .file-trigger {
@@ -299,6 +318,7 @@ button:disabled {
 }
 
 .image-panel {
+  grid-area: canvas;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -451,6 +471,7 @@ button:disabled {
 }
 
 .review-panel {
+  grid-area: review;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -652,10 +673,10 @@ button:disabled {
 @media (max-width: 1180px) {
   .annotation-layout {
     grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas: "settings canvas" "review review";
   }
 
   .review-panel {
-    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
   }
@@ -677,7 +698,11 @@ button:disabled {
 
   .annotation-layout,
   .review-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .annotation-layout {
+    grid-template-areas: "canvas" "settings" "review";
   }
 
   .tool-panel {
@@ -686,7 +711,7 @@ button:disabled {
   }
 
   .image-panel {
-    min-height: 560px;
+    min-height: 0;
   }
 }
 
@@ -731,7 +756,7 @@ button:disabled {
   }
 
   .annotation-canvas {
-    min-height: 420px;
+    min-height: 330px;
   }
 
   .canvas-controls {
