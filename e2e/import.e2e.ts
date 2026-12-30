@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { downloadJSON, drawOnImage, uploadJSON } from "./workspace";
 
@@ -50,4 +51,15 @@ test("an invalid file leaves the current labels intact", async ({ page }) => {
   await uploadJSON(page, { ...before, image: { ...before.image, src: "https://example.com/image.png" } });
   await expect(page.getByRole("alert")).toHaveText("The JSON must contain an embedded image or the built-in sample.");
   expect((await downloadJSON(page)).labels).toEqual(before.labels);
+});
+
+test("the README sample reopens and exports the same image and labels", async ({ page }) => {
+  const sample = JSON.parse(await readFile(new URL("../docs/sample-annotations.json", import.meta.url), "utf8"));
+  await page.goto("/");
+  await uploadJSON(page, sample);
+  await expect(page.getByText("Annotations opened.")).toBeVisible();
+
+  const { exportedAt, ...restored } = await downloadJSON(page);
+  expect(restored).toEqual({ image: sample.image, view: sample.view, summary: sample.summary, labels: sample.labels });
+  expect(Number.isFinite(Date.parse(exportedAt))).toBe(true);
 });
