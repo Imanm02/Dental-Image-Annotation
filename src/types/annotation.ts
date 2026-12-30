@@ -1,4 +1,4 @@
-export type ToolMode = "pen" | "crop";
+export type ToolMode = "pen" | "crop" | "pan";
 
 export type Point = {
   x: number;

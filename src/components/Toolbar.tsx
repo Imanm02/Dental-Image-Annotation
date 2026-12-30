@@ -1,9 +1,7 @@
 import {
-  Crop,
   Download,
   FolderOpen,
   Image,
-  PenTool,
   RotateCcw,
   SlidersHorizontal,
   Trash2,
@@ -11,12 +9,11 @@ import {
 } from "lucide-react";
 import { VIEW_LIMITS } from "../data/viewSettings";
 import { IMAGE_ACCEPT } from "../lib/imageFiles";
-import type { ToolMode, ViewSettings } from "../types/annotation";
+import type { ViewSettings } from "../types/annotation";
 
 const LABEL_COLORS = ["#e24b5b", "#2bb673", "#3b82f6", "#f59e0b", "#a855f7"];
 
 type ToolbarProps = {
-  tool: ToolMode;
   labelName: string;
   labelColor: string;
   strokeWidth: number;
@@ -25,7 +22,6 @@ type ToolbarProps = {
   hasCrop: boolean;
   hasLabels: boolean;
   notice: { text: string; error?: boolean } | null;
-  onToolChange: (tool: ToolMode) => void;
   onLabelNameChange: (name: string) => void;
   onLabelColorChange: (color: string) => void;
   onStrokeWidthChange: (width: number) => void;
@@ -41,7 +37,6 @@ type ToolbarProps = {
 };
 
 export function Toolbar({
-  tool,
   labelName,
   labelColor,
   strokeWidth,
@@ -50,7 +45,6 @@ export function Toolbar({
   hasCrop,
   hasLabels,
   notice,
-  onToolChange,
   onLabelNameChange,
   onLabelColorChange,
   onStrokeWidthChange,
@@ -149,32 +143,6 @@ export function Toolbar({
           <SlidersHorizontal size={18} aria-hidden="true" />
           <span>Reset view</span>
         </button>
-      </section>
-
-      <section className="tool-section">
-        <h2>Tools</h2>
-        <div className="segmented-control" role="group" aria-label="Tool mode">
-          <button
-            className={tool === "pen" ? "tool-button active" : "tool-button"}
-            type="button"
-            title="Pen"
-            aria-pressed={tool === "pen"}
-            onClick={() => onToolChange("pen")}
-          >
-            <PenTool size={18} aria-hidden="true" />
-            <span>Pen</span>
-          </button>
-          <button
-            className={tool === "crop" ? "tool-button active" : "tool-button"}
-            type="button"
-            title="Crop"
-            aria-pressed={tool === "crop"}
-            onClick={() => onToolChange("crop")}
-          >
-            <Crop size={18} aria-hidden="true" />
-            <span>Crop</span>
-          </button>
-        </div>
       </section>
 
       <section className="tool-section">

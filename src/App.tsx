@@ -167,7 +167,6 @@ function App() {
 
       <div className="annotation-layout">
         <Toolbar
-          tool={tool}
           labelName={labelName}
           labelColor={labelColor}
           strokeWidth={strokeWidth}
@@ -176,7 +175,6 @@ function App() {
           hasCrop={Boolean(activeCrop)}
           hasLabels={labels.length > 0}
           notice={fileNotice}
-          onToolChange={setTool}
           onLabelNameChange={setLabelName}
           onLabelColorChange={setLabelColor}
           onStrokeWidthChange={setStrokeWidth}
@@ -209,26 +207,23 @@ function App() {
             </div>
             <div className="workspace-meta" aria-label="Image details">
               <span>{imageSizeLabel}</span>
-              <span>{tool === "pen" ? "Pen" : "Crop"}</span>
               <span>{viewSettings.contrast}% contrast</span>
             </div>
           </div>
 
           {storageNotice && <p className="storage-notice" role="alert">{storageNotice}</p>}
 
-          <div className="canvas-frame">
-            <AnnotationCanvas
-              key={canvasRevision}
-              image={image}
-              labels={labels}
-              tool={tool}
-              selectedLabelId={selectedLabelId}
-              viewSettings={viewSettings}
-              onAddLabel={addLabel}
-              onCrop={(box) => setWorkspace((current) => ({ ...current, activeCrop: box }))}
-              onSelectLabel={setSelectedLabelId}
-            />
-          </div>
+          <AnnotationCanvas
+            key={`${canvasRevision}:${JSON.stringify(activeCrop)}`}
+            image={image}
+            labels={labels}
+            tool={tool}
+            selectedLabelId={selectedLabelId}
+            viewSettings={viewSettings}
+            onToolChange={setTool}
+            onAddLabel={addLabel}
+            onCrop={(box) => setWorkspace((current) => ({ ...current, activeCrop: box }))}
+          />
         </section>
 
         <aside className="review-panel" aria-label="Review panel">

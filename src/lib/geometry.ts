@@ -57,10 +57,19 @@ export function scalePoint(point: Point, from: Size, to: Size): Point {
 }
 
 export function clampPoint(point: Point, size: Size): Point {
+  return clampPointToBox(point, { x: 0, y: 0, ...size });
+}
+
+export function clampPointToBox(point: Point, box: CropBox): Point {
   return {
-    x: clamp(point.x, 0, size.width),
-    y: clamp(point.y, 0, size.height),
+    x: clamp(point.x, box.x, box.x + box.width),
+    y: clamp(point.y, box.y, box.y + box.height),
   };
+}
+
+export function isPointInBox(point: Point, box: CropBox): boolean {
+  return point.x >= box.x && point.x <= box.x + box.width &&
+    point.y >= box.y && point.y <= box.y + box.height;
 }
 
 export function isMeaningfulBox(box: CropBox, minSize = 16) {
